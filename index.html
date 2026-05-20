@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Computer Engineering Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f0729, #1e0b4b, #3b0764, #6b21a8, #a855f7);
+      background-size: 300% 300%;
+      animation: gradientBG 18s ease infinite;
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(circle at 30% 20%, rgba(236, 72, 153, 0.3) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 60%, rgba(168, 85, 247, 0.3) 0%, transparent 50%);
+      z-index: -1; opacity: 0.6;
+    }
+    @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+    .card { background: rgba(255,255,255,0.97); backdrop-filter: blur(20px); border-radius: 28px; box-shadow: 0 30px 60px rgba(0,0,0,0.35); }
+  </style>
+</head>
+<body class="text-white">
+  <div class="max-w-4xl mx-auto px-4 py-8">
+
+    <!-- Welcome -->
+    <div id="welcomeScreen" class="text-center py-20">
+      <h1 class="text-6xl font-bold mb-6">🚀 Computer Engineering Quiz</h1>
+      <p class="text-2xl mb-12">Test Your Skills • Challenge Yourself</p>
+      <button onclick="startWelcome()" class="bg-white text-purple-700 font-bold text-3xl px-16 py-7 rounded-3xl hover:scale-110 transition-all shadow-2xl">
+        Let's Start the Quiz
+      </button>
+    </div>
+
+    <!-- Name Screen - Photo + Input -->
+    <div id="nameScreen" class="hidden card p-12 max-w-lg mx-auto text-center">
+      <h2 class="text-5xl font-bold text-purple-700 mb-6">Enter Your Name</h2>
+      
+      <div class="flex justify-center mb-6">
+        <img id="namePhoto" src="photo.jpg" 
+             class="w-32 h-32 rounded-3xl border-4 border-purple-500 shadow-2xl object-cover">
+      </div>
+
+      <input type="text" id="nameInput" placeholder="Your Name" 
+             class="w-full px-8 py-6 text-2xl border-4 border-purple-200 rounded-3xl focus:outline-none focus:border-purple-500 text-gray-800 text-center">
+
+      <button onclick="startQuiz()" class="mt-8 w-full bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 text-white py-7 rounded-3xl text-2xl font-bold">
+        Continue →
+      </button>
+    </div>
+
+    <!-- Baaki code same rahega (Quiz, Result, Feedback etc.) -->
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="hidden">
+      <div class="flex justify-between items-center mb-8 bg-white/10 backdrop-blur-md p-5 rounded-3xl">
+        <div id="userInfo" class="flex items-center gap-4"></div>
+        <div class="text-2xl font-bold">Question <span id="currentQ" class="text-yellow-300">1</span>/5</div>
+      </div>
+      <div class="card p-10">
+        <h3 id="question" class="text-3xl font-semibold text-purple-800 mb-10"></h3>
+        <div id="options" class="space-y-5"></div>
+        <button onclick="nextQuestion()" id="nextBtn" class="mt-10 w-full bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white py-6 rounded-3xl text-2xl font-bold hidden">Next Question →</button>
+      </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="resultScreen" class="hidden card p-12 text-center">
+      <div class="flex flex-col items-center mb-8">
+        <img id="resultPhoto" src="photo.jpg" class="w-36 h-36 rounded-3xl border-4 border-purple-500 shadow-xl object-cover">
+        <h2 id="resultName" class="text-4xl font-bold text-purple-700 mt-4"></h2>
+      </div>
+      <h2 class="text-5xl font-bold text-purple-700 mb-4">Quiz Completed! 🎉</h2>
+      <p class="text-8xl font-bold bg-gradient-to-r from-purple-600 to-fuchsia-600 bg-clip-text text-transparent" id="scoreText"></p>
+      <p id="message" class="text-3xl mt-6"></p>
+      <div class="mt-12 flex justify-center gap-6">
+        <button onclick="showLeaderboard()" class="bg-purple-600 hover:bg-purple-700 px-10 py-5 rounded-3xl text-xl font-bold">Leaderboard</button>
+        <button onclick="restartQuiz()" class="bg-gray-700 hover:bg-gray-800 px-10 py-5 rounded-3xl text-xl font-bold">Play Again</button>
+      </div>
+    </div>
+
+    <!-- Feedback -->
+    <div id="feedbackOverlay" class="hidden fixed inset-0 flex items-center justify-center bg-black/70 z-50">
+      <div class="card p-10 text-center max-w-sm">
+        <div id="feedbackEmoji" class="text-8xl mb-4"></div>
+        <h3 id="feedbackText" class="text-4xl font-bold"></h3>
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div id="leaderboardScreen" class="hidden card p-10">
+      <h2 class="text-4xl font-bold text-center mb-8 text-purple-700">🏆 Leaderboard</h2>
+      <table class="w-full text-black" id="leaderTable"></table>
+      <button onclick="restartQuiz()" class="mt-10 w-full bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white py-6 rounded-3xl text-xl font-bold">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "1. What does CPU stand for?", options: ["Central Processing Unit", "Control Processing Unit", "Computer Personal Unit", "Central Power Unit"], ans: 0 },
+      { q: "2. Which data structure operates on LIFO basis?", options: ["Queue", "Stack", "Array", "Linked List"], ans: 1 },
+      { q: "3. What is the standard port number for HTTP?", options: ["443", "8080", "80", "21"], ans: 2 },
+      { q: "4. Which language is mainly used for web page styling?", options: ["JavaScript", "Python", "CSS", "HTML"], ans: 2 },
+      { q: "5. Which of the following is a programming language?", options: ["MySQL", "HTML", "Python", "CSS"], ans: 2 }
+    ];
+
+    let currentQuestion = 0, score = 0, userName = "";
+
+    function startWelcome() {
+      document.getElementById("welcomeScreen").classList.add("hidden");
+      document.getElementById("nameScreen").classList.remove("hidden");
+    }
+
+    function startQuiz() {
+      userName = document.getElementById("nameInput").value.trim();
+      if (!userName) return alert("Please enter your name!");
+
+      document.getElementById("nameScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+
+      document.getElementById("userInfo").innerHTML = `
+        <img src="photo.jpg" class="w-16 h-16 rounded-2xl border-4 border-white object-cover">
+        <div class="font-bold text-2xl">${userName}</div>
+      `;
+
+      currentQuestion = 0; score = 0;
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById("currentQ").textContent = currentQuestion + 1;
+      document.getElementById("question").textContent = q.q;
+
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "w-full text-left px-8 py-6 border-2 border-purple-200 rounded-3xl text-xl font-medium text-purple-900 hover:border-purple-500 transition-all";
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(i, btn);
+        optionsDiv.appendChild(btn);
+      });
+
+      document.getElementById("nextBtn").classList.add("hidden");
+    }
+
+    function selectAnswer(index, btn) {
+      const isCorrect = index === questions[currentQuestion].ans;
+      document.querySelectorAll("#options button").forEach(b => b.disabled = true);
+      
+      if (isCorrect) {
+        btn.classList.add("bg-green-200", "border-green-600");
+        score++;
+      } else {
+        btn.classList.add("bg-red-200", "border-red-600");
+      }
+
+      showFeedback(isCorrect);
+      document.getElementById("nextBtn").classList.remove("hidden");
+    }
+
+    function showFeedback(isCorrect) {
+      const overlay = document.getElementById("feedbackOverlay");
+      const emoji = document.getElementById("feedbackEmoji");
+      const text = document.getElementById("feedbackText");
+
+      if (isCorrect) {
+        emoji.textContent = "🎉";
+        text.textContent = "WOW! Correct 🔥";
+        text.className = "text-4xl font-bold text-green-600";
+      } else {
+        emoji.textContent = "😅";
+        text.textContent = "Oops! Wrong";
+        text.className = "text-4xl font-bold text-orange-600";
+      }
+      overlay.classList.remove("hidden");
+      setTimeout(() => overlay.classList.add("hidden"), 1300);
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion < questions.length) loadQuestion();
+      else showResult();
+    }
+
+    function showResult() {
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      document.getElementById("resultPhoto").src = "photo.jpg";
+      document.getElementById("resultName").textContent = userName;
+      document.getElementById("scoreText").textContent = `${score}/5`;
+      document.getElementById("message").textContent = score >= 4 ? "Legendary Performance! 🔥" : score >= 3 ? "Well Done Champion! 👏" : "Keep Learning Bro!";
+    }
+
+    function saveToLeaderboard(name, score) {
+      let lb = JSON.parse(localStorage.getItem("ceQuizLB")) || [];
+      lb.push({ name, score });
+      lb.sort((a,b) => b.score - a.score);
+      localStorage.setItem("ceQuizLB", JSON.stringify(lb.slice(0,10)));
+    }
+
+    function showLeaderboard() {
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("leaderboardScreen").classList.remove("hidden");
+      const table = document.getElementById("leaderTable");
+      let lb = JSON.parse(localStorage.getItem("ceQuizLB")) || [];
+      let html = `<thead><tr class="bg-purple-100"><th class="py-5 px-8 text-left">Rank</th><th class="py-5 px-8 text-left">Name</th><th class="py-5 px-8 text-center">Score</th></tr></thead><tbody>`;
+      lb.forEach((e,i) => html += `<tr><td class="py-5 px-8 font-bold">${i+1}</td><td class="py-5 px-8">${e.name}</td><td class="py-5 px-8 text-center font-bold">${e.score}/5</td></tr>`);
+      html += `</tbody>`;
+      table.innerHTML = html;
+    }
+
+    function restartQuiz() { location.reload(); }
+  </script>
+</body>
+</html>
